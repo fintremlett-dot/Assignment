@@ -1,3 +1,7 @@
+# tokenisation, encoding
+
+import math
+
 class TextEncoder:
     '''Turn texts into sparse one-hot rows over a vocabulary of the most frequenct words'''
     def __init__(self, vocab_size = 5000):
@@ -46,9 +50,65 @@ class TextEncoder:
         '''The words for columns in sparse row'''
         return [self[k] for k in row]
     
+    def one_hot(c, n_classes):
+        vector = [0] * n_classes
+        
+    
 #### Test ####
 tiny = ["the food was good", "the service was bad", "good food good service", "bad food"]
 enc = TextEncoder()
 enc.fit_vocabulary(tiny)
 print(len(enc), [enc[j] for j in range(len(enc))]) #should return 6 and ['good', 'food', 'was', 'the', 'service', 'bad']
 print(enc.index("food"), enc.index("service")) #returns 1 4
+
+
+
+
+
+
+#### Auxiliary functions ####
+def dot(a, b):
+    # dot product of two lists of the same length
+    total = 0
+    for i in range(len(a)):
+        total += a[i] * b[i]
+    return total
+
+def mat_vec(matrix, vector):
+    # matrix-vector multiplication (dot product of each row with the vector)
+    result = []
+    for row in matrix:
+        result.append(dot(row, vector))
+    return result
+
+def transpose(matrix):
+    # the rows of the matrix turned into columns
+    return [[row[j] for row in matrix] for j in range(len(matrix[0]))]
+
+def sigmoid(z):
+    return 1 / (1 + math.exp(-z))
+
+def softmax(z):
+    exps = [math.exp(value) for value in z]
+    total = sum(exps)
+    return [e / total for e in exps]
+
+
+##### The network ####
+class Linear:
+    ''' A layer that gives n_out scores for each example: one row of weights and one bias per output '''
+    def __init__(self, n_in, n_out):
+        self.weights = [[random.random() for j in range(n_in)] for c in range(n_out)]
+    
+    def forward(self, X):
+        ''' Performs out forward pass: weights x inputs + bias'''
+        self.inputs = X           # Need for backward pass
+        scores = []
+        for x in X:
+            z = mat_vec(self.weight, x)
+            for c in range(len(z)):
+                z[c] += self.bias[c]
+            scores.append(z)
+        return scores
+
+    def backward

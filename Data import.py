@@ -1,3 +1,5 @@
+# Loading data, cleaning, splitting sets
+
 import os
 #reviews = []
 #sentiment_ratings = []
