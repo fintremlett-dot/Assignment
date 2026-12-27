@@ -1,6 +1,6 @@
 import numpy as np
 import random
-
+import Features
 def relu(z):
     if z > 0:
         return z
@@ -14,27 +14,39 @@ def relu_slope(z):
         return 0
 
 def softmax(z):
-    exps = [np.exp(value) for value in z]
-    total = sum(exps)
-    return [e / total for e in exps]
+    z = z - np.max(z)
+    return np.exp(z) / np.sum(np.exp(z))
 
 def sigmoid(z):
     return 1 / (1 + np.exp(-z))
 
-def bce_loss(scores, y):
-    eps = 0.00001 # we never take log of 0
-    losses = []
-    for k in range(len(y)):
-        q = sigmoid(scores[k][0])
-        if y[k] == 1:
-            losses.append(-np.log2(q+eps))
-        else:
-            losses.append(-np.log2(1 - (q+eps)))
-    return sum(losses) / len(losses)
 
-def bce_grad(scores, y):
-    n = len(y)
-    return [[(sigmoid(scores[k][0]) - y[k]) / n] for k in range(n)]
+def cross_entropy_loss(scores, labels): #loss for softmax
+    losses = []
+    for k in range(len(labels)):
+        q = softmax(scores[k])
+        losses.append(-np.log2(max(q[labels[k]], 1e-15))) #making stable
+    return sum(losses) / len(losses)
+    
+
+def cross_entropy_grad(scores, labels):
+    n = len(labels)
+    grad = []
+    for k in range(n):
+        q = softmax(scores[k])
+        error = list(q)
+        error[labels[k]] -= 1
+        # average grads over batch
+        error = [value / n for value in error]
+        grad.append(error)
+    return grad
+
+def predict_proba(model, X):
+    return [sigmoid(row[0]) for row in model.forward(X)]
+
+def predict(model, X):
+    return [int(p > 0.5) for p in predict_proba(model, X)]
+
 
 class Linear:
     '''A layer that gives n_out scores for each example: one row of weights and one bias per output'''
@@ -50,8 +62,8 @@ class Linear:
             z = np.matmul(self.weight, x)
             for c in range(len(z)):
                 z[c] += self.bias[c]
-                scores.append(z)
-            return scores
+            scores.append(z)
+        return scores
         
     def backward(self, grad):
         '''Backpropogation algorithm'''
@@ -64,12 +76,12 @@ class Linear:
                 for j in range(n_in):
                     self.weight_grad[c][j] += grad[k][c] * self.inputs[k][j]
                 self.bias_grad[c] += grad[k][c]
-        return [np.matmul(self.weight.transpose(), g) for g in grad]
+        return [np.matmul(np.transpose(self.weight), g) for g in grad]
     
     def update(self, lr):
         '''update function using derivatives, previous weights and lr'''
         for c in range(len(self.weight)):
-            for j in range(len(self.weigjt[c])):
+            for j in range(len(self.weight[c])):
                 self.weight[c][j] -= lr * self.weight_grad[c][j]
             self.bias[c] -= lr * self.bias_grad[c]
 
@@ -112,10 +124,11 @@ class SparseLinear(Linear):
                     self.weight_grad[c][j] += grad[k][c]
                 self.bias_grad[c] += grad[k][c]
 
+#No gradient is passed back as this is the first layer
 
 class Sequential:
     '''A list of layers, one after another.'''
-    def __int__(self, layers):
+    def __init__(self, layers):
         self.layers = layers
 
     def forward(self, X):
@@ -131,3 +144,13 @@ class Sequential:
     def update(self, lr):
         for layer in self.layers:
             layer.update(lr)
+
+# Making the network
+def make_network(vocab_size, n_hidden, num_classes):
+    return Sequential([
+        SparseLinear(vocab_size, n_hidden),
+        ReLU(),
+        Linear(n_hidden, num_classes)
+    ])
+
+

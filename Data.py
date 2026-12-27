@@ -8,22 +8,25 @@ def load_reviews(path):
     product_types = []
     helpfulness_ratings = []
     with open(path) as fp:
-        for line in fp.readlines()[1:]:
+        for line in fp.readlines()[1:]: #skip header
             fields = line.rstrip().split('\t')
+            if fields[0].strip() == '':
+                continue # skip rows that are blank
             reviews.append(fields[0])
             sentiment_ratings.append(fields[1])
             product_types.append(fields[2])
             helpfulness_ratings.append(fields[3])
+
     return reviews, sentiment_ratings, product_types, helpfulness_ratings
 
-reviews, sentiment_ratings, product_types, helpfulness_ratings = load_reviews('C:/Users/fintr/OneDrive/Year 5/Computational 1/Assignment/data.txt')
+reviews, sentiment_ratings, product_types, helpfulness_ratings = load_reviews('data.txt')
 
-#How many reviews
-n_reviews = len(reviews)
-n_positive_reviews = sentiment_ratings.count('positive')
-print(f'there are {n_reviews} reviews, of which {n_positive_reviews} are positive')
+#How many reviews and product types
+print('Number of reviews:', len(reviews))
+print('Number of product types:', len(set(product_types)))
+print('Product types:', sorted(set(product_types)))
 
-#def clean(texts, labels): 
+
 
 ## splitting into train (80%), dev (10%) and test (10%)
 random.seed(1)
@@ -33,10 +36,13 @@ other_ints = [i for i in range(len(reviews)) if i not in train_set]
 random.shuffle(other_ints)
 n_dev = int(len(reviews) * 0.1)
 n_test = int((len(reviews) * 0.1)+1)
-#print(n_test)
-#print(n_dev)
-#other_total = n_test + n_dev
-#print(other_total + len(train_ints))
+
 dev_ints = other_ints[:n_dev]
 test_ints = other_ints[n_test:]
 
+train_texts = [reviews[i] for i in train_ints]
+train_labels = [product_types[i] for i in train_ints]
+dev_texts = [reviews[i] for i in dev_ints]
+dev_labels = [product_types[i] for i in dev_ints]
+test_texts = [reviews[i] for i in test_ints]
+test_labels = [product_types[i] for i in test_ints]
