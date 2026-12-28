@@ -41,11 +41,6 @@ def cross_entropy_grad(scores, labels):
         grad.append(error)
     return grad
 
-def predict_proba(model, X):
-    return [sigmoid(row[0]) for row in model.forward(X)]
-
-def predict(model, X):
-    return [int(p > 0.5) for p in predict_proba(model, X)]
 
 
 class Linear:

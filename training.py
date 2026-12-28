@@ -2,7 +2,7 @@ from Layers import cross_entropy_grad, cross_entropy_loss, make_network, Linear
 from Features import enc, num_classes, X_train, X_dev, y_train, y_dev
 
 import random
-import matplotlib as plt
+import matplotlib.pyplot as plt
 
 # Weights initialisation
 def small_start(model):
