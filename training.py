@@ -1,4 +1,4 @@
-from Layers import cross_entropy_grad, cross_entropy_loss, make_network, Linear
+from Layers import cross_entropy_grad, cross_entropy_loss, make_network, Linear, Sequential
 from Features import enc, num_classes, X_train, X_dev, y_train, y_dev
 
 import random
@@ -40,15 +40,18 @@ def train(model, X_train, y_train, X_dev, y_dev, lr = 0.01, n_epochs = 1000, bat
 
 # Test
 
-random.seed(1)
-hidden_size = 64
-model = make_network(len(enc), hidden_size, num_classes)
-small_start(model)
-train_history, dev_history = train(model, X_train, y_train, X_dev, y_dev, lr = 0.01, n_epochs = 20, batch_size=50)
-plt.plot(train_history, label = 'Training')
-plt.plot(dev_history, label = 'Development')
+#random.seed(1)
+#hidden_size = 64
+#model = make_network(len(enc), hidden_size, num_classes)
+#small_start(model)
+#train_history, dev_history = train(model, X_train, y_train, X_dev, y_dev, lr = 0.01, n_epochs = 20, batch_size=50)
+#plt.plot(train_history, label = 'Training')
+#plt.plot(dev_history, label = 'Development')
 
-plt.xlabel('Epoch')
-plt.ylabel('Cross-entropy loss')
-plt.legend()
-plt.show()
+#plt.xlabel('Epoch')
+#plt.ylabel('Cross-entropy loss')
+#plt.legend()
+#plt.show()
+
+
+

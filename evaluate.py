@@ -1,12 +1,13 @@
-from Layers import predict, sigmoid
+from Layers import sigmoid
 from Features import num_classes, X_dev, y_dev
-from training import model
+import numpy as np
 
 def predict_proba(model, X):
     return [sigmoid(row[0]) for row in model.forward(X)]
 
 def predict(model, X):
-    return [int(p > 0.5) for p in predict_proba(model, X)]
+    scores = model.forward(X)
+    return [np.argmax(z) for z in scores]
 
 def accuracy(predicted, actual):
     correct = 0
@@ -40,12 +41,47 @@ def macro_precision_recall(predicted, actual):
     return (sum(precisions) / len(precisions)), (sum(recalls) / len(recalls))
 
 def evaluate(model, X, y):
-    predicted = predict(model, X)
-    acc = accuracy(predicted, y)
-    macro_p, macro_r = macro_precision_recall(predicted, y)
+    predictions = predict(model, X)
+    num_classes = len(set(y))
+    precisions = []
+    recalls = []
+    f1_scores = []
+    for c in range(num_classes):
+        tp = 0
+        fp = 0
+        fn = 0
+        for k in range(len(y)):
+            if predictions[k] == c and y[k] == c:
+                tp += 1
+            if predictions[k] == c and y[k] != c:
+                fp += 1
+            if predictions[k] != c and y[k] == c:
+                fn += 1
+    #Preicision
+    if tp + fp == 0:
+        precision = 0
+    else:
+        precision = tp / (tp + fp)
+    #Recall
+    if tp + fn == 0:
+        recall = 0
+    else:
+        recall = tp / (tp + fn)
+    #F1
+    if precision + recall == 0:
+        f1 = 0
+    else:
+        f1 = (2 * precision * recall) / (precision + recall)
 
-    return {'accuracy': acc, 'macro_precision': macro_p, 'macro_recall': macro_r}
+    precisions.append(precision)
+    recalls.append(recall)
+    f1_scores.append(f1)
 
-#### Evaluate first experiment ####
-results = evaluate(model, X_dev, y_dev)
+    accuracy = sum(predictions[k] == y[k] for k in range(len(y))) / len(y)
 
+
+
+    return {'accuracy': accuracy, 'macro_precision': (sum(precisions) / num_classes), 'macro_recall': (sum(recalls) / num_classes),
+            'macro f1_score': (sum(f1_scores) / num_classes)}
+
+#### Evaluate first experiment ###
